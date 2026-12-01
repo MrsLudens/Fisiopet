@@ -19,16 +19,18 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
 
-    final list = activities.where((a) {
-      final matches =
-          a.title.toLowerCase().contains(_query.toLowerCase());
+    final list = activities.where((activity) {
+      final matches = activity.title
+          .toLowerCase()
+          .contains(_query.toLowerCase());
 
       return matches &&
-          (!_favoritesOnly || store.favorites.contains(a.id));
+          (!_favoritesOnly ||
+              store.favorites.contains(activity.id));
     }).toList();
 
     return AppPage(
-      title: 'Atividades do plano',
+      title: 'Exercícios',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -45,31 +47,44 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
               labelText: 'Buscar atividade',
               prefixIcon: Icon(Icons.search),
             ),
-            onChanged: (v) => setState(() => _query = v),
+            onChanged: (value) {
+              setState(() => _query = value);
+            },
           ),
           SwitchListTile(
             title: const Text('Somente favoritas'),
             value: _favoritesOnly,
-            onChanged: (v) => setState(() => _favoritesOnly = v),
+            onChanged: (value) {
+              setState(() => _favoritesOnly = value);
+            },
           ),
           if (list.isEmpty)
             const EmptyState(
               title: 'Nenhuma atividade',
-              description: 'Tente outra busca ou desative '
+              description:
+                  'Tente outra busca ou desative '
                   'o filtro de favoritas.',
             ),
-          ...list.map((a) {
-            final favorite = store.favorites.contains(a.id);
+          ...list.map((activity) {
+            final favorite =
+                store.favorites.contains(activity.id);
 
-            return InfoCard(
-              icon: Icons.fitness_center,
-              title: a.title,
-              subtitle: a.description,
+            return DesignCard(
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  'assets/figma/exerciseThumb.png',
+                  width: 100,
+                  height: 97,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              title: activity.title,
               onTap: () {
                 Navigator.pushNamed(
                   context,
                   '/detalhes-exercicio',
-                  arguments: a.id,
+                  arguments: activity.id,
                 );
               },
               trailing: IconButton(
@@ -77,7 +92,9 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
                     ? 'Remover dos favoritos'
                     : 'Favoritar',
                 icon: Icon(
-                  favorite ? Icons.favorite : Icons.favorite_border,
+                  favorite
+                      ? Icons.favorite
+                      : Icons.favorite_border,
                   color: accent,
                 ),
                 onPressed: store.writing
@@ -85,7 +102,7 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
                     : () {
                         mutate(
                           context,
-                          () => store.toggleFavorite(a.id),
+                          () => store.toggleFavorite(activity.id),
                         );
                       },
               ),
@@ -100,12 +117,16 @@ class _ActivitiesPageState extends State<ActivitiesPage> {
 class ActivityDetailsPage extends StatelessWidget {
   final String id;
 
-  const ActivityDetailsPage({super.key, required this.id});
+  const ActivityDetailsPage({
+    super.key,
+    required this.id,
+  });
 
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
-    final activity = activities.where((a) => a.id == id).firstOrNull;
+    final activity =
+        activities.where((item) => item.id == id).firstOrNull;
 
     if (activity == null) {
       return const AppPage(
@@ -171,7 +192,10 @@ class ActivityDetailsPage extends StatelessWidget {
 class SessionFormPage extends StatefulWidget {
   final String? activityId;
 
-  const SessionFormPage({super.key, this.activityId});
+  const SessionFormPage({
+    super.key,
+    this.activityId,
+  });
 
   @override
   State<SessionFormPage> createState() => _SessionFormPageState();
@@ -185,6 +209,7 @@ class _SessionFormPageState extends State<SessionFormPage> {
   String? _petId;
   DateTime _date = DateTime.now();
   int _comfort = 3;
+
   bool _confirmed = false;
   bool _busy = false;
   bool _loaded = false;
@@ -198,7 +223,7 @@ class _SessionFormPageState extends State<SessionFormPage> {
     _petId = AppScope.of(context).selectedPet?.id;
 
     _activity.text = activities
-            .where((a) => a.id == widget.activityId)
+            .where((item) => item.id == widget.activityId)
             .firstOrNull
             ?.title ??
         '';
@@ -241,10 +266,14 @@ class _SessionFormPageState extends State<SessionFormPage> {
         Navigator.pop(context);
         notice(context, 'Atividade registrada no progresso.');
       }
-    } catch (e) {
-      if (mounted) notice(context, errorMessage(e));
+    } catch (error) {
+      if (mounted) {
+        notice(context, errorMessage(error));
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -257,7 +286,8 @@ class _SessionFormPageState extends State<SessionFormPage> {
       child: store.pets.isEmpty
           ? const EmptyState(
               title: 'Cadastre um pet',
-              description: 'O registro deve estar vinculado a um pet.',
+              description:
+                  'O registro deve estar vinculado a um pet.',
             )
           : Form(
               key: _form,
@@ -266,17 +296,23 @@ class _SessionFormPageState extends State<SessionFormPage> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: _petId,
-                    decoration: const InputDecoration(labelText: 'Pet'),
-                    items: store.pets.map((p) {
+                    decoration: const InputDecoration(
+                      labelText: 'Pet',
+                    ),
+                    items: store.pets.map((pet) {
                       return DropdownMenuItem(
-                        value: p.id,
-                        child: Text(p.name),
+                        value: pet.id,
+                        child: Text(pet.name),
                       );
                     }).toList(),
-                    validator: (v) {
-                      return v == null ? 'Escolha um pet.' : null;
+                    validator: (value) {
+                      return value == null
+                          ? 'Escolha um pet.'
+                          : null;
                     },
-                    onChanged: (v) => setState(() => _petId = v),
+                    onChanged: (value) {
+                      setState(() => _petId = value);
+                    },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -313,8 +349,8 @@ class _SessionFormPageState extends State<SessionFormPage> {
                     max: 5,
                     divisions: 4,
                     label: '$_comfort de 5',
-                    onChanged: (v) {
-                      setState(() => _comfort = v.round());
+                    onChanged: (value) {
+                      setState(() => _comfort = value.round());
                     },
                   ),
                   Text(
@@ -338,8 +374,8 @@ class _SessionFormPageState extends State<SessionFormPage> {
                       'Esta atividade foi orientada pelo profissional '
                       'que acompanha o pet.',
                     ),
-                    onChanged: (v) {
-                      setState(() => _confirmed = v ?? false);
+                    onChanged: (value) {
+                      setState(() => _confirmed = value ?? false);
                     },
                   ),
                   const SizedBox(height: 16),

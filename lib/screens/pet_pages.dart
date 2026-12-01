@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_scope.dart';
 import '../models/models.dart';
 import '../widgets/app_ui.dart';
+import '../widgets/page_background.dart';
 
 class PetsPage extends StatelessWidget {
   const PetsPage({super.key});
@@ -28,16 +29,16 @@ class PetsPage extends StatelessWidget {
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-              children: store.pets.map((p) {
+              children: store.pets.map((pet) {
                 return InfoCard(
                   icon: Icons.pets,
-                  title: p.name,
-                  subtitle: '${p.species} • ${p.age} anos',
+                  title: pet.name,
+                  subtitle: '${pet.species} • ${pet.age} anos',
                   onTap: () {
                     Navigator.pushNamed(
                       context,
                       '/detalhes-pet',
-                      arguments: p.id,
+                      arguments: pet.id,
                     );
                   },
                 );
@@ -50,12 +51,16 @@ class PetsPage extends StatelessWidget {
 class PetDetailsPage extends StatelessWidget {
   final String id;
 
-  const PetDetailsPage({super.key, required this.id});
+  const PetDetailsPage({
+    super.key,
+    required this.id,
+  });
 
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
-    final pet = store.pets.where((p) => p.id == id).firstOrNull;
+    final pet =
+        store.pets.where((item) => item.id == id).firstOrNull;
 
     if (pet == null) {
       return const AppPage(
@@ -87,11 +92,26 @@ class PetDetailsPage extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          const Center(
-            child: CircleAvatar(
-              radius: 45,
-              backgroundColor: Color(0xFFEDE6FA),
-              child: Icon(Icons.pets, size: 45, color: accent),
+          Container(
+            height: 121,
+            decoration: BoxDecoration(
+              gradient: petGradient,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Center(
+              child: CircleAvatar(
+                radius: 48,
+                backgroundColor: purple,
+                child: Text(
+                  pet.name.isEmpty
+                      ? 'P'
+                      : pet.name[0].toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 44,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -104,13 +124,15 @@ class PetDetailsPage extends StatelessWidget {
           InfoCard(
             icon: Icons.description_outlined,
             title: 'Condição informada pelo tutor',
-            subtitle:
-                pet.condition.isEmpty ? 'Não informada' : pet.condition,
+            subtitle: pet.condition.isEmpty
+                ? 'Não informada'
+                : pet.condition,
           ),
           InfoCard(
             icon: Icons.flag_outlined,
             title: 'Objetivo informado',
-            subtitle: pet.goal.isEmpty ? 'Não informado' : pet.goal,
+            subtitle:
+                pet.goal.isEmpty ? 'Não informado' : pet.goal,
           ),
           InfoCard(
             icon: Icons.medical_services_outlined,
@@ -134,9 +156,9 @@ class PetDetailsPage extends StatelessWidget {
                 if (context.mounted) {
                   Navigator.pushNamed(context, '/progresso');
                 }
-              } catch (e) {
+              } catch (error) {
                 if (context.mounted) {
-                  notice(context, errorMessage(e));
+                  notice(context, errorMessage(error));
                 }
               }
             },
@@ -149,7 +171,7 @@ class PetDetailsPage extends StatelessWidget {
                 context,
                 'Remover ${pet.name}?',
                 'Os compromissos e registros deste pet '
-                'também serão removidos.',
+                    'também serão removidos.',
               );
 
               if (!accepted || !context.mounted) return;
@@ -160,9 +182,9 @@ class PetDetailsPage extends StatelessWidget {
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-              } catch (e) {
+              } catch (error) {
                 if (context.mounted) {
-                  notice(context, errorMessage(e));
+                  notice(context, errorMessage(error));
                 }
               }
             },
@@ -177,7 +199,10 @@ class PetDetailsPage extends StatelessWidget {
 class PetFormPage extends StatefulWidget {
   final String? id;
 
-  const PetFormPage({super.key, this.id});
+  const PetFormPage({
+    super.key,
+    this.id,
+  });
 
   @override
   State<PetFormPage> createState() => _PetFormPageState();
@@ -203,20 +228,20 @@ class _PetFormPageState extends State<PetFormPage> {
     if (_loaded) return;
     _loaded = true;
 
-    final p = AppScope.of(context)
+    final pet = AppScope.of(context)
         .pets
-        .where((p) => p.id == widget.id)
+        .where((item) => item.id == widget.id)
         .firstOrNull;
 
-    if (p != null) {
-      _name.text = p.name;
-      _age.text = '${p.age}';
-      _weight.text = '${p.weight}';
-      _species = p.species;
-      _condition.text = p.condition;
-      _goal.text = p.goal;
-      _professional.text = p.professional;
-      _plan.text = p.plan;
+    if (pet != null) {
+      _name.text = pet.name;
+      _age.text = '${pet.age}';
+      _weight.text = '${pet.weight}';
+      _species = pet.species;
+      _condition.text = pet.condition;
+      _goal.text = pet.goal;
+      _professional.text = pet.professional;
+      _plan.text = pet.plan;
     }
   }
 
@@ -250,7 +275,9 @@ class _PetFormPageState extends State<PetFormPage> {
           name: _name.text.trim(),
           species: _species,
           age: int.parse(_age.text),
-          weight: double.parse(_weight.text.replaceAll(',', '.')),
+          weight: double.parse(
+            _weight.text.replaceAll(',', '.'),
+          ),
           condition: _condition.text.trim(),
           goal: _goal.text.trim(),
           professional: _professional.text.trim(),
@@ -258,37 +285,82 @@ class _PetFormPageState extends State<PetFormPage> {
         ),
       );
 
-      if (mounted) Navigator.pop(context);
-    } catch (e) {
-      if (mounted) notice(context, errorMessage(e));
+      if (mounted) {
+        Navigator.pop(context);
+      }
+    } catch (error) {
+      if (mounted) {
+        notice(context, errorMessage(error));
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return AppPage(
-      title: widget.id == null ? 'Cadastrar pet' : 'Editar pet',
-      selected: 1,
+    return PageBackground(
+      login: true,
       child: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.symmetric(horizontal: 56),
           children: [
+            const SizedBox(height: 87),
+            const Center(child: Brand(size: 167)),
+            const SizedBox(height: 28),
+            const Center(
+              child: CircleAvatar(
+                radius: 48,
+                backgroundColor: Color(0xFFE1CEF8),
+                child: Icon(
+                  Icons.pets,
+                  size: 42,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                const BackButton(),
+                Expanded(
+                  child: Text(
+                    widget.id == null
+                        ? 'Cadastrar pet'
+                        : 'Editar pet',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Nome do pet'),
+              decoration: const InputDecoration(
+                labelText: 'Nome do pet',
+              ),
               validator: requiredText,
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _species,
-              decoration: const InputDecoration(labelText: 'Espécie'),
-              items: ['Cão', 'Gato'].map((s) {
-                return DropdownMenuItem(value: s, child: Text(s));
+              decoration: const InputDecoration(
+                labelText: 'Espécie',
+              ),
+              items: ['Cão', 'Gato'].map((species) {
+                return DropdownMenuItem(
+                  value: species,
+                  child: Text(species),
+                );
               }).toList(),
-              onChanged: (v) => setState(() => _species = v!),
+              onChanged: (value) {
+                setState(() => _species = value!);
+              },
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -297,10 +369,10 @@ class _PetFormPageState extends State<PetFormPage> {
               decoration: const InputDecoration(
                 labelText: 'Idade em anos completos',
               ),
-              validator: (v) {
-                final n = int.tryParse(v ?? '');
+              validator: (value) {
+                final number = int.tryParse(value ?? '');
 
-                if (n == null || n < 0 || n > 40) {
+                if (number == null || number < 0 || number > 40) {
                   return 'Informe uma idade entre 0 e 40.';
                 }
 
@@ -310,23 +382,31 @@ class _PetFormPageState extends State<PetFormPage> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _weight,
-              keyboardType: const TextInputType.numberWithOptions(
+              keyboardType:
+                  const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(labelText: 'Peso (kg)'),
-              validator: (v) {
-                final n = double.tryParse(
-                  (v ?? '').replaceAll(',', '.'),
+              decoration: const InputDecoration(
+                labelText: 'Peso (kg)',
+              ),
+              validator: (value) {
+                final number = double.tryParse(
+                  (value ?? '').replaceAll(',', '.'),
                 );
 
-                if (n == null || !n.isFinite || n <= 0 || n > 150) {
+                if (number == null ||
+                    !number.isFinite ||
+                    number <= 0 ||
+                    number > 150) {
                   return 'Informe um peso válido.';
                 }
 
                 return null;
               },
             ),
-            const SectionTitle('Questionário de acompanhamento'),
+            const SectionTitle(
+              'Questionário de acompanhamento',
+            ),
             const Text(
               'Copie as informações recebidas do profissional. '
               'Estes dados não geram um diagnóstico '
@@ -337,21 +417,24 @@ class _PetFormPageState extends State<PetFormPage> {
               controller: _condition,
               maxLines: 2,
               decoration: const InputDecoration(
-                labelText: 'Condição ou diagnóstico informado (opcional)',
+                labelText:
+                    'Condição ou diagnóstico informado (opcional)',
               ),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _goal,
               decoration: const InputDecoration(
-                labelText: 'Objetivo do acompanhamento (opcional)',
+                labelText:
+                    'Objetivo do acompanhamento (opcional)',
               ),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _professional,
               decoration: const InputDecoration(
-                labelText: 'Profissional responsável (opcional)',
+                labelText:
+                    'Profissional responsável (opcional)',
               ),
             ),
             const SizedBox(height: 16),
@@ -359,14 +442,17 @@ class _PetFormPageState extends State<PetFormPage> {
               controller: _plan,
               maxLines: 5,
               decoration: const InputDecoration(
-                labelText: 'Plano e orientações recebidas (opcional)',
+                labelText:
+                    'Plano e orientações recebidas (opcional)',
                 alignLabelWithHint: true,
               ),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'Salvando…' : 'Salvar pet'),
+              child: Text(
+                _busy ? 'Salvando…' : 'Salvar pet',
+              ),
             ),
             const SizedBox(height: 30),
           ],

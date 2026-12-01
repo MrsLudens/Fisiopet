@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../widgets/page_background.dart';
 
 class LoginSelectPage extends StatelessWidget {
@@ -7,50 +8,51 @@ class LoginSelectPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PageBackground(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                tooltip: 'Voltar',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back),
+      selected: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scale = constraints.maxWidth / 440;
+
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: Column(
+                children: [
+                  SizedBox(height: 302 * scale),
+                  Brand(
+                    size: 352 * scale,
+                    wordmark: true,
+                  ),
+                  SizedBox(height: 42 * scale),
+                  SizedBox(
+                    width: 159,
+                    child: ActionButton(
+                      label: 'Login',
+                      color: purple,
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/login');
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 19),
+                  SizedBox(
+                    width: 159,
+                    child: ActionButton(
+                      label: 'Criar Conta',
+                      color: blue,
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/cadastro');
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 80),
+                ],
               ),
             ),
-            const SizedBox(height: 50),
-            const Brand(size: 120),
-            const SizedBox(height: 40),
-            const Text(
-              'Bem-vindo ao FisioPet!',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF53617A),
-              ),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Vamos cuidar do seu melhor amigo?',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFF687588)),
-            ),
-            const SizedBox(height: 40),
-            ActionButton(
-              label: 'Entrar',
-              color: purple,
-              onPressed: () => Navigator.pushNamed(context, '/login'),
-            ),
-            const SizedBox(height: 16),
-            ActionButton(
-              label: 'Registrar',
-              color: blue,
-              onPressed: () => Navigator.pushNamed(context, '/cadastro'),
-            ),
-            const SizedBox(height: 60),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

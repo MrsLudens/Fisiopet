@@ -60,7 +60,10 @@ class _AuthPageState extends State<AuthPage> {
             _password.text,
           );
         } else {
-          await store.login(_email.text.trim(), _password.text);
+          await store.login(
+            _email.text.trim(),
+            _password.text,
+          );
         }
 
         if (mounted) {
@@ -71,10 +74,14 @@ class _AuthPageState extends State<AuthPage> {
           );
         }
       }
-    } catch (e) {
-      if (mounted) notice(context, errorMessage(e));
+    } catch (error) {
+      if (mounted) {
+        notice(context, errorMessage(error));
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -92,53 +99,50 @@ class _AuthPageState extends State<AuthPage> {
           (_) => false,
         );
       }
-    } catch (e) {
-      if (mounted) notice(context, errorMessage(e));
+    } catch (error) {
+      if (mounted) {
+        notice(context, errorMessage(error));
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
-    final demoRegister = widget.register && !store.cloudEnabled;
+    final demoRegister =
+        widget.register && !store.cloudEnabled;
 
     final title = widget.reset
         ? 'Recuperar senha'
         : widget.register
             ? demoRegister
                 ? 'Criar perfil de teste'
-                : 'Criar conta'
-            : 'Entrar';
+                : 'Criar cadastro tutor'
+            : 'Login';
 
     return PageBackground(
       login: true,
+      register: widget.register,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.symmetric(horizontal: 56),
         child: Form(
           key: _form,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: BackButton(
-                  onPressed: _busy
-                      ? null
-                      : () => Navigator.pop(context),
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Brand(size: 80),
-              const SizedBox(height: 28),
+              const SizedBox(height: 138),
+              const Center(child: Brand(size: 225)),
+              SizedBox(height: widget.register ? 28 : 76),
               Text(
                 title,
-                textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 26,
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: ink,
+                  color: Colors.black,
                 ),
               ),
               if (!store.cloudEnabled)
@@ -169,7 +173,6 @@ class _AuthPageState extends State<AuthPage> {
                 autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(
                   labelText: 'E-mail',
-                  prefixIcon: Icon(Icons.mail_outline),
                 ),
                 validator: emailValidator,
               ),
@@ -185,22 +188,27 @@ class _AuthPageState extends State<AuthPage> {
                   ],
                   decoration: InputDecoration(
                     labelText: 'Senha',
-                    prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
-                      tooltip: _hide ? 'Mostrar senha' : 'Ocultar senha',
-                      onPressed: () => setState(() => _hide = !_hide),
+                      tooltip: _hide
+                          ? 'Mostrar senha'
+                          : 'Ocultar senha',
+                      onPressed: () {
+                        setState(() => _hide = !_hide);
+                      },
                       icon: Icon(
-                        _hide ? Icons.visibility_off : Icons.visibility,
+                        _hide
+                            ? Icons.visibility_off
+                            : Icons.visibility,
                       ),
                     ),
                   ),
                   onFieldSubmitted: (_) => _submit(),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) {
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
                       return 'Informe a senha.';
                     }
 
-                    if (widget.register && v.length < 6) {
+                    if (widget.register && value.length < 6) {
                       return 'Use pelo menos 6 caracteres.';
                     }
 
@@ -214,35 +222,55 @@ class _AuthPageState extends State<AuthPage> {
                     decoration: const InputDecoration(
                       labelText: 'Confirmar senha',
                     ),
-                    validator: (v) {
-                      return v != _password.text
+                    validator: (value) {
+                      return value != _password.text
                           ? 'As senhas não conferem.'
                           : null;
                     },
                   ),
                 ],
               ],
-              const SizedBox(height: 24),
+              if (!widget.register && !widget.reset)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.pushNamed(
+                        context,
+                        '/recuperar-senha',
+                      );
+                    },
+                    child: const Text('Esqueceu a senha?'),
+                  ),
+                ),
+              SizedBox(height: widget.register ? 24 : 15),
               FilledButton(
                 onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Aguarde…' : title),
+                style: FilledButton.styleFrom(
+                  backgroundColor:
+                      widget.register ? blue : purple,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  _busy
+                      ? 'Aguarde…'
+                      : widget.register
+                          ? 'Registrar-se'
+                          : title,
+                ),
               ),
               if (!widget.register && !widget.reset) ...[
                 TextButton(
                   onPressed: () {
-                    Navigator.pushNamed(context, '/recuperar-senha');
-                  },
-                  child: const Text('Esqueceu a senha?'),
-                ),
-                TextButton(
-                  onPressed: () {
                     Navigator.pushNamed(context, '/cadastro');
                   },
-                  child: const Text('Criar conta'),
-                ),
-                OutlinedButton(
-                  onPressed: _busy ? null : _demo,
-                  child: const Text('Explorar demonstração'),
+                  child: const Text(
+                    'Não tem conta? Registre-se agora',
+                  ),
                 ),
               ],
               const SizedBox(height: 70),

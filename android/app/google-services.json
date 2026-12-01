@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "346534426589",
+    "project_id": "fisiopet-67ac1",
+    "storage_bucket": "fisiopet-67ac1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:346534426589:android:ff1c44b4f77352baa8e834",
+        "android_client_info": {
+          "package_name": "com.example.fisiopet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnsP_MQs8xh3RdYAMNiGkijSni3wuEnVw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

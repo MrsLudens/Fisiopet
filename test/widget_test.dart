@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,39 +6,49 @@ import 'package:fisiopet/data/app_store.dart';
 import 'package:fisiopet/main.dart';
 
 void main() {
-  testWidgets('Navega da tela inicial até o login', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+  testWidgets(
+    'Navega da abertura até o formulário de login',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
 
-    final preferences = await SharedPreferences.getInstance();
-    final store = AppStore(preferences);
+      final preferences =
+          await SharedPreferences.getInstance();
 
-    await tester.pumpWidget(
-      FisioPetApp(store: store),
-    );
+      final store = AppStore(preferences);
+      addTearDown(store.dispose);
 
-    expect(find.text('FisioPet'), findsOneWidget);
-    expect(find.text('Começar'), findsOneWidget);
+      await tester.pumpWidget(
+        FisioPetApp(store: store),
+      );
 
-    await tester.tap(find.text('Começar'));
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.text('Bem-vindo ao FisioPet!'), findsOneWidget);
-    expect(find.text('Registrar'), findsOneWidget);
+      await tester.tap(
+        find.bySemanticsLabel('Começar'),
+      );
 
-    await tester.ensureVisible(find.text('Entrar'));
-    await tester.tap(find.text('Entrar'));
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(
-      find.widgetWithText(TextFormField, 'E-mail'),
-      findsOneWidget,
-    );
+      expect(find.text('Criar Conta'), findsOneWidget);
 
-    expect(
-      find.widgetWithText(TextFormField, 'Senha'),
-      findsOneWidget,
-    );
+      await tester.ensureVisible(find.text('Login'));
+      await tester.tap(find.text('Login'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Explorar demonstração'), findsOneWidget);
-  });
+      expect(
+        find.widgetWithText(TextFormField, 'E-mail'),
+        findsOneWidget,
+      );
+
+      expect(
+        find.widgetWithText(TextFormField, 'Senha'),
+        findsOneWidget,
+      );
+
+      expect(
+        find.text('Explorar demonstração'),
+        findsOneWidget,
+      );
+    },
+  );
 }

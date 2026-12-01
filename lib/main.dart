@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/app_scope.dart';
 import 'data/app_store.dart';
 import 'data/firebase_config.dart';
+
 import 'screens/start_page.dart';
 import 'screens/login_select_page.dart';
 import 'screens/login_page.dart';
@@ -15,6 +16,7 @@ import 'screens/activity_pages.dart';
 import 'screens/progress_page.dart';
 import 'screens/tips_page.dart';
 import 'screens/profile_page.dart';
+
 import 'widgets/app_ui.dart';
 
 Future<void> main() async {
@@ -22,11 +24,14 @@ Future<void> main() async {
 
   try {
     final cloud = await initializeFirebase();
-    final prefs = await SharedPreferences.getInstance();
+    final preferences = await SharedPreferences.getInstance();
 
     runApp(
       FisioPetApp(
-        store: AppStore(prefs, cloudEnabled: cloud),
+        store: AppStore(
+          preferences,
+          cloudEnabled: cloud,
+        ),
       ),
     );
   } catch (_) {
@@ -51,7 +56,10 @@ Future<void> main() async {
 class FisioPetApp extends StatelessWidget {
   final AppStore store;
 
-  const FisioPetApp({super.key, required this.store});
+  const FisioPetApp({
+    super.key,
+    required this.store,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -62,21 +70,38 @@ class FisioPetApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         locale: const Locale('pt', 'BR'),
         supportedLocales: const [Locale('pt', 'BR')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates:
+            GlobalMaterialLocalizations.delegates,
         theme: ThemeData(
           useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(seedColor: accent),
-          scaffoldBackgroundColor: const Color(0xFFFAFAFD),
+          fontFamily: 'Inter',
+          textTheme: const TextTheme(
+            bodyLarge: TextStyle(fontSize: 14),
+          ),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: accent,
+          ),
+          scaffoldBackgroundColor: Colors.white,
           appBarTheme: const AppBarTheme(
             backgroundColor: Color(0xFFFAFAFD),
             foregroundColor: ink,
             centerTitle: false,
           ),
           inputDecorationTheme: InputDecorationTheme(
+            isDense: true,
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: Color(0xFFC5C6CC),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: Color(0xFFC5C6CC),
+              ),
             ),
             contentPadding: const EdgeInsets.all(16),
           ),
@@ -91,8 +116,8 @@ class FisioPetApp extends StatelessWidget {
         ),
         initialRoute: '/',
         onGenerateRoute: (settings) {
-          final arg = settings.arguments;
-          final id = arg is String ? arg : '';
+          final argument = settings.arguments;
+          final id = argument is String ? argument : '';
 
           const publicRoutes = [
             '/',
@@ -104,7 +129,8 @@ class FisioPetApp extends StatelessWidget {
 
           final Widget page;
 
-          if (!publicRoutes.contains(settings.name) && !store.signedIn) {
+          if (!publicRoutes.contains(settings.name) &&
+              !store.signedIn) {
             page = const LoginPage();
           } else {
             page = switch (settings.name) {
@@ -119,11 +145,15 @@ class FisioPetApp extends StatelessWidget {
               '/editar-pet' => PetFormPage(id: id),
               '/detalhes-pet' => PetDetailsPage(id: id),
               '/exercicios' => const ActivitiesPage(),
-              '/detalhes-exercicio' => ActivityDetailsPage(id: id),
-              '/registrar-sessao' => SessionFormPage(activityId: id),
+              '/detalhes-exercicio' =>
+                ActivityDetailsPage(id: id),
+              '/registrar-sessao' =>
+                SessionFormPage(activityId: id),
               '/agenda' => const AgendaPage(),
-              '/novo-compromisso' => const AppointmentFormPage(),
-              '/editar-compromisso' => AppointmentFormPage(id: id),
+              '/novo-compromisso' =>
+                const AppointmentFormPage(),
+              '/editar-compromisso' =>
+                AppointmentFormPage(id: id),
               '/progresso' => const ProgressPage(),
               '/dicas' => const TipsPage(),
               '/perfil' => const ProfilePage(),
@@ -131,7 +161,8 @@ class FisioPetApp extends StatelessWidget {
                   title: 'Página não encontrada',
                   child: EmptyState(
                     title: 'Esta página não existe',
-                    description: 'Use a navegação para voltar ao início.',
+                    description:
+                        'Use a navegação para voltar ao início.',
                   ),
                 ),
             };

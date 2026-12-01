@@ -3,8 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_scope.dart';
 import '../widgets/app_ui.dart';
 
-class ProgressPage extends StatelessWidget {
+class ProgressPage extends StatefulWidget {
   const ProgressPage({super.key});
+
+  @override
+  State<ProgressPage> createState() => _ProgressPageState();
+}
+
+class _ProgressPageState extends State<ProgressPage> {
+  DateTime? _selectedDay;
 
   @override
   Widget build(BuildContext context) {
@@ -12,32 +19,68 @@ class ProgressPage extends StatelessWidget {
     final pet = store.selectedPet;
 
     final list = store.sessions
-        .where((s) => s.petId == pet?.id)
+        .where((session) => session.petId == pet?.id)
         .toList()
       ..sort((a, b) => b.date.compareTo(a.date));
+
+    final visible = list.where((session) {
+      return _selectedDay == null ||
+          DateUtils.isSameDay(session.date, _selectedDay);
+    }).toList();
 
     final today = DateUtils.dateOnly(DateTime.now());
 
     final days = List.generate(
       7,
-      (i) => today.subtract(Duration(days: 6 - i)),
+      (index) => today.subtract(Duration(days: 6 - index)),
     );
 
-    final counts = days.map((d) {
-      return list.where((s) => DateUtils.isSameDay(s.date, d)).length;
+    final counts = days.map((day) {
+      return list.where((session) {
+        return DateUtils.isSameDay(session.date, day);
+      }).length;
     }).toList();
 
     final maxCount = counts.fold<int>(
       1,
-      (max, n) => n > max ? n : max,
+      (maximum, value) => value > maximum ? value : maximum,
     );
 
     return AppPage(
-      title: 'Progresso',
+      title: 'Monitoramento dos exercícios',
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const PetPicker(),
+          const SizedBox(height: 32),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x14000000),
+                  blurRadius: 32,
+                  offset: Offset(0, 16),
+                ),
+              ],
+            ),
+            child: CalendarDatePicker(
+              initialDate: _selectedDay ?? DateTime.now(),
+              firstDate: DateTime(2000),
+              lastDate: DateTime.now(),
+              onDateChanged: (date) {
+                setState(() => _selectedDay = date);
+              },
+            ),
+          ),
+          if (_selectedDay != null)
+            TextButton(
+              onPressed: () {
+                setState(() => _selectedDay = null);
+              },
+              child: const Text('Mostrar todo o histórico'),
+            ),
           const SectionTitle('Últimos 7 dias'),
           if (pet != null) ...[
             const Text(
@@ -49,31 +92,37 @@ class ProgressPage extends StatelessWidget {
               height: 160,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: List.generate(7, (i) {
+                children: List.generate(7, (index) {
                   return Expanded(
                     child: Semantics(
-                      label: '${dateLabel(days[i])}: '
-                          '${counts[i]} registros',
+                      label:
+                          '${dateLabel(days[index])}: '
+                          '${counts[index]} registros',
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                        ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            Text('${counts[i]}'),
+                            Text('${counts[index]}'),
                             const SizedBox(height: 4),
                             Expanded(
                               child: Align(
                                 alignment: Alignment.bottomCenter,
                                 child: FractionallySizedBox(
-                                  heightFactor:
-                                      .08 + .92 * counts[i] / maxCount,
+                                  heightFactor: .08 +
+                                      .92 *
+                                          counts[index] /
+                                          maxCount,
                                   child: Container(
                                     width: 24,
                                     decoration: BoxDecoration(
-                                      color: counts[i] == 0
+                                      color: counts[index] == 0
                                           ? const Color(0xFFE3E7ED)
                                           : accent,
-                                      borderRadius: BorderRadius.circular(8),
+                                      borderRadius:
+                                          BorderRadius.circular(8),
                                     ),
                                   ),
                                 ),
@@ -82,8 +131,11 @@ class ProgressPage extends StatelessWidget {
                             const SizedBox(height: 8),
                             FittedBox(
                               child: Text(
-                                '${days[i].day}/${days[i].month}',
-                                style: const TextStyle(fontSize: 11),
+                                '${days[index].day}/'
+                                '${days[index].month}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                           ],
@@ -97,14 +149,17 @@ class ProgressPage extends StatelessWidget {
             const SizedBox(height: 20),
             FilledButton.icon(
               onPressed: () {
-                Navigator.pushNamed(context, '/registrar-sessao');
+                Navigator.pushNamed(
+                  context,
+                  '/registrar-sessao',
+                );
               },
               icon: const Icon(Icons.add),
               label: const Text('Registrar atividade'),
             ),
           ],
           const SectionTitle('Histórico'),
-          if (list.isEmpty)
+          if (visible.isEmpty)
             EmptyState(
               title: 'Nenhum registro ainda',
               description: pet == null
@@ -112,18 +167,18 @@ class ProgressPage extends StatelessWidget {
                   : 'Registre uma atividade orientada '
                       'para começar seu histórico.',
             ),
-          ...list.map((s) {
+          ...visible.map((session) {
             return Card(
               child: ListTile(
                 leading: const Icon(
                   Icons.task_alt,
                   color: accent,
                 ),
-                title: Text(s.activity),
+                title: Text(session.activity),
                 subtitle: Text(
-                  '${dateLabel(s.date)} • percepção do tutor: '
-                  '${s.comfort}/5'
-                  '${s.notes.isEmpty ? '' : '\n${s.notes}'}',
+                  '${dateLabel(session.date)} • '
+                  'percepção do tutor: ${session.comfort}/5'
+                  '${session.notes.isEmpty ? '' : '\n${session.notes}'}',
                 ),
                 trailing: IconButton(
                   tooltip: 'Excluir registro',
@@ -132,13 +187,13 @@ class ProgressPage extends StatelessWidget {
                     final accepted = await confirm(
                       context,
                       'Excluir registro?',
-                      s.activity,
+                      session.activity,
                     );
 
                     if (accepted && context.mounted) {
                       await mutate(
                         context,
-                        () => store.deleteSession(s.id),
+                        () => store.deleteSession(session.id),
                       );
                     }
                   },

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_scope.dart';
 import '../widgets/app_ui.dart';
+import '../widgets/page_background.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -48,11 +49,17 @@ class _ProfilePageState extends State<ProfilePage> {
         _phone.text.trim(),
       );
 
-      if (mounted) notice(context, 'Perfil atualizado.');
-    } catch (e) {
-      if (mounted) notice(context, errorMessage(e));
+      if (mounted) {
+        notice(context, 'Perfil atualizado.');
+      }
+    } catch (error) {
+      if (mounted) {
+        notice(context, errorMessage(error));
+      }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -69,8 +76,10 @@ class _ProfilePageState extends State<ProfilePage> {
           (_) => false,
         );
       }
-    } catch (e) {
-      if (mounted) notice(context, errorMessage(e));
+    } catch (error) {
+      if (mounted) {
+        notice(context, errorMessage(error));
+      }
     }
   }
 
@@ -84,43 +93,65 @@ class _ProfilePageState extends State<ProfilePage> {
       child: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           children: [
-            const Center(
+            Container(
+              height: 121,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                gradient: petGradient,
+                borderRadius: BorderRadius.circular(28),
+              ),
               child: CircleAvatar(
-                radius: 40,
-                backgroundColor: Color(0xFFEDE6FA),
-                child: Icon(
-                  Icons.person,
-                  size: 48,
-                  color: accent,
+                radius: 48,
+                backgroundColor: const Color(0xFF7162FF),
+                child: Text(
+                  store.name.isEmpty
+                      ? 'T'
+                      : store.name[0].toUpperCase(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 48,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: 'Nome'),
-              validator: requiredText,
+            const SizedBox(height: 88),
+            ProfileField(
+              child: TextFormField(
+                controller: _name,
+                decoration: const InputDecoration(
+                  labelText: 'Nome',
+                ),
+                validator: requiredText,
+              ),
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              initialValue: store.email,
-              readOnly: true,
-              decoration: const InputDecoration(labelText: 'E-mail'),
+            ProfileField(
+              child: TextFormField(
+                initialValue: store.email,
+                readOnly: true,
+                decoration: const InputDecoration(
+                  labelText: 'E-mail',
+                ),
+              ),
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Telefone (opcional)',
+            ProfileField(
+              child: TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Telefone (opcional)',
+                ),
               ),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'Salvando…' : 'Salvar perfil'),
+              child: Text(
+                _busy ? 'Salvando…' : 'Salvar perfil',
+              ),
             ),
             const SectionTitle('Sobre seus dados'),
             Text(
@@ -138,7 +169,8 @@ class _ProfilePageState extends State<ProfilePage> {
             OutlinedButton.icon(
               icon: const Icon(Icons.logout),
               label: const Text('Sair'),
-              onPressed: store.writing || _busy ? null : _logout,
+              onPressed:
+                  store.writing || _busy ? null : _logout,
             ),
           ],
         ),
